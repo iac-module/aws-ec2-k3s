@@ -1,0 +1,16 @@
+# WireGuard config of the server, rendered by terraform's templatefile().
+# The module provides private_key (read from a file), listen_port and interface, laptop_public_key comes from template_vars.
+# Careful: templatefile() also interpolates inside comments, never write a dollar-brace placeholder in one.
+[Interface]
+Address    = 10.8.0.1/24
+ListenPort = ${listen_port}
+PrivateKey = ${private_key}
+
+# route the peers' traffic to the internet (needs ip_forward = true); ens5 is the primary nic of Nitro instances
+PostUp   = iptables -t nat -A POSTROUTING -s 10.8.0.0/24 -o ens5 -j MASQUERADE
+PostDown = iptables -t nat -D POSTROUTING -s 10.8.0.0/24 -o ens5 -j MASQUERADE
+
+[Peer]
+# laptop
+PublicKey  = ${laptop_public_key}
+AllowedIPs = 10.8.0.2/32
